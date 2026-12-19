@@ -5,6 +5,7 @@ bin/
 lib/
 install/
 log/
+.vscode/
 msg_gen/
 srv_gen/
 msg/*Action.msg
