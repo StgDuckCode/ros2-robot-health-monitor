@@ -7,8 +7,8 @@ A C++ ROS 2 node that detects sensor faults (dropped, stale or out-of-range data
 🚧 Work in progress
 
 ## Normal topic rates
-| Topic | Rate (Hz) | Normal range |
+| Topic | Rate (Hz) | Normal range (Hz) |
 |-------|-----------|--------------|
-| /scan | 2.591 | 0.225 - 0.965 |
+| /scan | 2.591 | 1.03 -4.44  |
 | /imu  |  |  | DATA NOT AVAILABLE
-| /odom | 2.1 | 0.231 - 0.876 |lth-monitor
+| /odom | 2.100 | 1.14 - 4.33 |lth-monitor

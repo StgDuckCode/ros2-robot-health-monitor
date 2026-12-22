@@ -18,17 +18,17 @@ public:
     SensorMonitor(std:: string topic, double min, double max) : topic(topic), min(min), max(max){}
 
     void on_message() {
-        count_ = count_ +1 ;
+        scan_count_ = scan_count_ +1 ;
     }
     void check() {
-        check_rate(topic,count_, min, max);
+        check_rate(topic,scan_count_, min, max);
     }
     
 private:
     
     std:: string topic;
     double min, max;
-    int count_ = 0;
+    int scan_count_ = 0;
 }; 
 
 int main(){

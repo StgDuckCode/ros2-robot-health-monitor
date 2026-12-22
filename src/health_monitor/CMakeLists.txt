@@ -9,6 +9,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 
 add_executable(sensor_watcher src/scan_rate.cpp)
 target_include_directories(sensor_watcher PUBLIC
@@ -19,6 +20,7 @@ ament_target_dependencies(
   sensor_watcher
   "rclcpp"
   "sensor_msgs"
+  "nav_msgs"
 )
 
 install(TARGETS sensor_watcher
