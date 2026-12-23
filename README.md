@@ -12,3 +12,10 @@ A C++ ROS 2 node that detects sensor faults (dropped, stale or out-of-range data
 | /scan | 2.591 | 1.03 -4.44  |
 | /imu  |  |  | DATA NOT AVAILABLE
 | /odom | 2.100 | 1.14 - 4.33 |lth-monitor
+
+cd ~/ros2-robot-health-monitor
+colcon build --packages-select health_monitor
+source install/setup.bash
+ros2 run health_monitor 
+
+ros2 launch turtlebot4_ignition_bringup turtlebot4_ignition.launch.py

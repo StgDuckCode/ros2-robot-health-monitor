@@ -42,17 +42,17 @@ private:
       } else if (scan_count_ > scan_max_) {
         RCLCPP_ERROR(this->get_logger(), " ERROR: scan rate above max (%d hz) ",scan_count_) ;
       } else {
-       RCLCPP_INFO(this->get_logger()," OK: scan rate: %d hz) ", scan_count_) ;
+       RCLCPP_INFO(this->get_logger()," OK: scan rate: (%d hz) ", scan_count_) ;
       }
       scan_count_ = 0 ;
 
       if (odom_count_< odom_min_)
       {
         RCLCPP_ERROR(this->get_logger(), " ERROR: odom rate below min (%d hz) ",odom_count_) ;
-      } else if (odom_count_ > scan_max_) {
+      } else if (odom_count_ > odom_max_) {
         RCLCPP_ERROR(this->get_logger(), " ERROR: odom rate above max (%d hz) ",odom_count_) ;
       } else {
-       RCLCPP_INFO(this->get_logger()," OK: odom rate: %d hz) ", odom_count_) ;
+       RCLCPP_INFO(this->get_logger()," OK: odom rate: (%d hz) ", odom_count_) ;
       }
       odom_count_ = 0 ;
     }

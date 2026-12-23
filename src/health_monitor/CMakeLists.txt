@@ -11,7 +11,7 @@ find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
 
-add_executable(sensor_watcher src/scan_rate.cpp)
+add_executable(sensor_watcher src/sensor_watcher.cpp)
 target_include_directories(sensor_watcher PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
