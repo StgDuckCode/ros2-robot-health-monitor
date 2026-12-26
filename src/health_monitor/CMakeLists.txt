@@ -23,6 +23,10 @@ ament_target_dependencies(
   "nav_msgs"
 )
 
+install(DIRECTORY config
+  DESTINATION share/${PROJECT_NAME})
+	
+
 install(TARGETS sensor_watcher
   DESTINATION lib/${PROJECT_NAME})
 

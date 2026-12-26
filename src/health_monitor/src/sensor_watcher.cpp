@@ -39,9 +39,21 @@ private:
 class firstnode : public rclcpp::Node {
 public:
   firstnode() : Node("firstnode") {
+
+    this->declare_parameter("scan_min",1.814);
+    this->declare_parameter("scan_max",3.368);
+    this->declare_parameter("odom_min",1.47);
+    this->declare_parameter("odom_max",3.00);
+
+    double scan_min= this->get_parameter("scan_min").as_double();
+    double scan_max= this->get_parameter("scan_max").as_double();
+    double odom_min= this->get_parameter("odom_min").as_double();
+    double odom_max= this->get_parameter("odom_max").as_double();
+
+
     // one monitor per topic, built directly inside the vector (no copies)
-    monitors_.emplace_back("/scan", scan_min_, scan_max_);   // index 0
-    monitors_.emplace_back("/odom", odom_min_, odom_max_);   // index 1
+    monitors_.emplace_back("/scan", scan_min, scan_max);   // index 0
+    monitors_.emplace_back("/odom", odom_min, odom_max);   // index 1
 
     scan_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
       "/scan", 10,
@@ -86,12 +98,6 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
   rclcpp::TimerBase::SharedPtr timer_;
-
-  double scan_min_ = 1 / 0.965;
-  double scan_max_ = 1 / 0.225;
-  double odom_min_ = 1.14;
-  double odom_max_ = 4.33;
-
   std::vector<SensorMonitor> monitors_;
 };
 

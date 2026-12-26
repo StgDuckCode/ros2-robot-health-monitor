@@ -1,0 +1,7 @@
+firstnode:
+  ros__parameters:
+    scan_min: 1.814
+    scan_max: 3.368
+    odom_min: 1.47
+    odom_max: 3.00
+
