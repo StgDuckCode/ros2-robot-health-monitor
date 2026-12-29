@@ -3,6 +3,7 @@
 #include "nav_msgs/msg/odometry.hpp"
 #include <string>
 #include <vector>
+#include "diagnostic_msgs/msg/diagnostic_array.hpp"
 
 class SensorMonitor {
 public:
@@ -29,6 +30,8 @@ public:
 
   std::string get_topic() const { return topic_; }
   int get_count() const { return count_; }
+  double get_min() const { return min_; }
+  double get_max() const { return max_; }
 
 private:
   std::string topic_;
@@ -63,6 +66,8 @@ public:
       "/odom", 10,
       std::bind(&firstnode::call_odom, this, std::placeholders::_1));
 
+    diag_pub_ = this->create_publisher<diagnostic_msgs::msg::DiagnosticArray>("/diagnostics", 10);
+
     timer_ = this->create_wall_timer(
       std::chrono::seconds(1),
       std::bind(&firstnode::on_timer, this));
@@ -78,25 +83,61 @@ private:
   }
 
   void on_timer() {
-    for (auto & m : monitors_) {
-      int rate = m.get_count();   // read BEFORE check() resets it
-      int result = m.check();
+  diagnostic_msgs::msg::DiagnosticArray array;      // the whole report
+  array.header.stamp = this->now();                 // when the report was made
 
-      if (result == 1) {
-        RCLCPP_ERROR(this->get_logger(), "ERROR: %s rate below min: %d Hz",
-          m.get_topic().c_str(), rate);
-      } else if (result == 2) {
-        RCLCPP_ERROR(this->get_logger(), "ERROR: %s rate above max: %d Hz",
-          m.get_topic().c_str(), rate);
-      } else {
-        RCLCPP_INFO(this->get_logger(), "OK: %s rate: %d Hz",
-          m.get_topic().c_str(), rate);
-      }
+  for (auto & m : monitors_) {
+    int rate = m.get_count();
+    int result = m.check();
+    double min = m.get_min();
+    double max = m.get_max();
+
+    diagnostic_msgs::msg::DiagnosticStatus status;  // one line per topic
+    status.name = m.get_topic();                    // which component
+
+    if (result == 0) {
+      status.level = diagnostic_msgs::msg::DiagnosticStatus::OK;
+      status.message = "rate OK";
+    } else if (result == 1) {
+      status.level = diagnostic_msgs::msg::DiagnosticStatus::ERROR;
+      status.message = "rate too low";
+    } else {
+      status.level = diagnostic_msgs::msg::DiagnosticStatus::WARN;
+      status.message = "rate too high";
+
+    if (result != 0) {
+    RCLCPP_WARN(this->get_logger(), "%s: %s (rate %d Hz, limits %.2f - %.2f)",
+      m.get_topic().c_str(), status.message.c_str(), rate, min, max);
     }
+    }
+
+    // evidence: the actual number behind the verdict
+    diagnostic_msgs::msg::KeyValue kv;
+    kv.key = "rate_hz";
+    kv.value = std::to_string(rate);
+
+    diagnostic_msgs::msg::KeyValue kvmin;
+    kvmin.key = "min_hz";
+    kvmin.value = std::to_string(min);
+
+    diagnostic_msgs::msg::KeyValue kvmax;
+    kvmax.key = "max_hz";
+    kvmax.value = std::to_string(max);
+
+    status.values.push_back(kv);
+    status.values.push_back(kvmin);
+    status.values.push_back(kvmax);
+
+
+    array.status.push_back(status);                 // add this topic to the report
   }
+
+  diag_pub_->publish(array);                        // send the whole report once
+}
 
   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
+  rclcpp::Publisher<diagnostic_msgs::msg::DiagnosticArray>::SharedPtr diag_pub_;
   rclcpp::TimerBase::SharedPtr timer_;
   std::vector<SensorMonitor> monitors_;
 };
