@@ -27,13 +27,16 @@ ament_target_dependencies(
 
 install(DIRECTORY config
   DESTINATION share/${PROJECT_NAME})
-	
 
 install(TARGETS sensor_watcher
   DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_sensor_monitor test/test_sensor_monitor.cpp)
+  target_include_directories(test_sensor_monitor PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
   # the following line skips the linter which checks for copyrights
   # comment the line when a copyright and license is added to all source files
   set(ament_cmake_copyright_FOUND TRUE)
