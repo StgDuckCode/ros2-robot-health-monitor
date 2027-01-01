@@ -16,6 +16,6 @@ A C++ ROS 2 node that detects sensor faults (dropped, stale or out-of-range data
 cd ~/ros2-robot-health-monitor
 colcon build --packages-select health_monitor
 source install/setup.bash
-ros2 run health_monitor sensor_monitor
+ros2 run health_monitor sensor_watcher
 
 ros2 launch turtlebot4_ignition_bringup turtlebot4_ignition.launch.py
